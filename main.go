@@ -30,7 +30,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	var getAirport string[] = codeConvert(inputPath string, lookupPath string)
+	var getAirport []string = codeConvert(inputPath string, lookupPath string)
 	var getTime string = timeConvert(inputPath string)
 	var formattedOutput = textCombine(getAirport string[], getTime string)
 
