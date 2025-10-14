@@ -91,13 +91,9 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 	return "", nil //only here to satisfy the compiler
 }
 
-func timeConvert(inputPath string) (string, error) {
+func timeConvert(getAirport string) (string, error) {
 
-	inputfile_time, err := os.ReadFile(inputPath)
-	if err != nil {
-		return "", err
-	}
-	data := string(inputfile_time)
+	data := string(getAirport)
 
 	var timeType string
 

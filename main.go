@@ -21,24 +21,36 @@ func main() {
 	lookupPath := os.Args[3]
 
 	if inputPath != "./input.txt" {
-	fmt.Println("input not found.")	
-	os.Exit(0)
+		fmt.Println("input not found.")
+		os.Exit(0)
 	}
 
 	if outputPath == "./input.txt" {
-		fmt.Println("input can't be output.")	
+		fmt.Println("input can't be output.")
 		os.Exit(0)
-		}
+	}
 
 	if !strings.HasSuffix(lookupPath, ".csv") {
 		fmt.Println("Airport lookup file not found.")
 		os.Exit(0)
 	}
 
-	var getAirport string = codeConvert(inputPath string, lookupPath string)
-	var getTime string = timeConvert(inputPath string)
-	var formattedOutput = textCombine(getAirport string[], getTime string)
+	var getAirport, err = codeConvert(inputPath, lookupPath)
+	var getTime, err = timeConvert(getAirport)
 
-	writeOutput(outputPath string, formattedOutput string)
+	WriteOutput(outputPath, getTime)
 
+}
+
+func WriteOutput(outputPath string, getTime string) error {
+	outputFile, err := os.OpenFile(outputPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	if err != nil {
+		return err
+	}
+	os.WriteFile(outputPath, []byte(getTime), 0644)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
