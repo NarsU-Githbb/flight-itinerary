@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"time"
 )
 
 func codeConvert(inputPath string, lookupPath string) (string, error) {
@@ -60,47 +61,101 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 		}
 	}
 
-	inputfile, err := os.ReadFile(inputPath)
+	inputfile_airport, err := os.ReadFile(inputPath)
 	if err != nil {
 		return "", err
 	}
-	lines := string(inputfile)
+	lines := string(inputfile_airport)
 
 	//turn inputfile into a string
 	if strings.Contains(lines, "##") {
 		start := strings.Index(lines, "##")
 		iataCompare := lines[start+2 : start+6]
-		iataReturn := lines[start : start+6]
+		iataChange := lines[start : start+6]
 		if name, ok := getIata[iataCompare]; ok {
-			return name, nil
+			lines = strings.ReplaceAll(lines, iataChange, name)
 		}
-		return iataReturn, nil
+		return lines, nil
+
 	} else if strings.Contains(lines, "#") {
 		begin := strings.Index(lines, "#")
 		icaoCompare := lines[begin+2 : begin+5]
-		icaoReturn := lines[begin : begin+5]
+		icaoChange := lines[begin : begin+5]
 		if name, ok := getIata[icaoCompare]; ok {
-			return name, nil
+			lines = strings.ReplaceAll(lines, icaoChange, name)
 		}
-		return icaoReturn, nil
+		return lines, nil
 	}
 	fmt.Println("airport lookup malformed")
 	os.Exit(0)
-	return "", nil
+	return "", nil //only here to satisfy the compiler
 }
 
-func timeConvert(inputPath string) string {
+func timeConvert(inputPath string) (string, error) {
 
-	switch time {
-	case D:
-		{ // D(2007-04-05T12:30−02:00). Dates must be displayed in the output as DD-Mmm-YYYY format. E.g. "05 Apr 2007"
-		}
-	case T12:
-		{ //T12(2007-04-05T12:30−02:00). These must be displayed as "12:30PM (-02:00)".
-		}
-	case T24:
-		{ //T24(2007-04-05T12:30−02:00). These must be displayed as "12:30 (-02:00)".
-		}
+	inputfile_time, err := os.ReadFile(inputPath)
+	if err != nil {
+		return "", err
+	}
+	data := string(inputfile_time)
+
+	var timeType string
+
+	if strings.Contains(data, "D(") {
+		timeType = "D("
+	} else if strings.Contains(data, "T12(") {
+		timeType = "T12("
+	} else if strings.Contains(data, "T24(") {
+		timeType = "T24("
+	} else {
+		return data, nil
 	}
 
+	timeLayout := "15:04-07:00"
+	dateLayout := "2006-01-02"
+	timeEnd := strings.Index(data, ")")
+
+	switch timeType {
+	case "D(":
+		{
+
+			dateIndexStart := strings.Index(data, "D(")
+			fulldate := data[dateIndexStart : dateIndexStart+timeEnd]
+			dateUnformatted := data[dateIndexStart+2 : dateIndexStart+12]
+			t, err := time.Parse(dateLayout, dateUnformatted)
+			if err != nil {
+				return data, nil
+			}
+			dateFixed := t.Format("02 Jan 2006")
+			newDate := strings.Replace(data, fulldate, dateFixed, 1)
+			return newDate, nil
+		}
+	case "T12(":
+		{
+			halfTimeIndexStart := strings.Index(data, "T12(")
+			fulldate := data[halfTimeIndexStart : halfTimeIndexStart+timeEnd]
+			halfTimeUnformatted := data[halfTimeIndexStart+15 : timeEnd-1]
+			t, err := time.Parse(timeLayout, halfTimeUnformatted)
+			if err != nil {
+				return data, nil
+			}
+			halfTimeFixed := t.Format("03:04PM (-07:00)")
+			newDate := strings.Replace(data, fulldate, halfTimeFixed, 1)
+			return newDate, nil
+		}
+	case "T24(":
+		{
+			fullTimeIndexStart := strings.Index(data, "T24(")
+			fulldate := data[fullTimeIndexStart : fullTimeIndexStart+timeEnd]
+			fullTimeUnformatted := data[fullTimeIndexStart+15 : timeEnd-1]
+			t, err := time.Parse(timeLayout, fullTimeUnformatted)
+			if err != nil {
+				return data, nil
+			}
+			fullTimeFixed := t.Format("15:04 (-07:00)")
+			newDate := strings.Replace(data, fulldate, fullTimeFixed, 1)
+			return newDate, nil
+		}
+	}
+	return data, nil
 }

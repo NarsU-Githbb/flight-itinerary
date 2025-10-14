@@ -21,16 +21,21 @@ func main() {
 	lookupPath := os.Args[3]
 
 	if inputPath != "./input.txt" {
-	fmt.Println("input not found")	
+	fmt.Println("input not found.")	
 	os.Exit(0)
 	}
 
+	if outputPath == "./input.txt" {
+		fmt.Println("input can't be output.")	
+		os.Exit(0)
+		}
+
 	if !strings.HasSuffix(lookupPath, ".csv") {
-		fmt.Println("Airport lookup file not found")
+		fmt.Println("Airport lookup file not found.")
 		os.Exit(0)
 	}
 
-	var getAirport []string = codeConvert(inputPath string, lookupPath string)
+	var getAirport string = codeConvert(inputPath string, lookupPath string)
 	var getTime string = timeConvert(inputPath string)
 	var formattedOutput = textCombine(getAirport string[], getTime string)
 
