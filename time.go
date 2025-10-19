@@ -8,86 +8,114 @@ import (
 func timeConvert(getAirport string) (string, error) {
 
 	data := string(getAirport)
-
-	var timeType string
-
-	if strings.Contains(data, "D(") {
-		timeType = "D("
-	} else if strings.Contains(data, "T12(") {
-		timeType = "T12("
-	} else if strings.Contains(data, "T24(") {
-		timeType = "T24("
-	} else {
-		return data, nil
-	}
-
 	timeLayout := "15:04-07:00"
 	zululayout := "15:04Z"
 	dateLayout := "2006-01-02"
-	timeEnd := strings.Index(data, ")")
 
-	switch timeType {
-	case "D(":
-		{
-
-			dateIndexStart := strings.Index(data, "D(")
-			fulldate := data[dateIndexStart : dateIndexStart+timeEnd]
-			dateUnformatted := data[dateIndexStart+2 : dateIndexStart+12]
-			t, err := time.Parse(dateLayout, dateUnformatted)
-			if err != nil {
-				return data, nil
-			}
-			dateFixed := t.Format("02 Jan 2006")
-			newDate := strings.Replace(data, fulldate, dateFixed, 1)
-			return newDate, nil
+	for {
+		dateIndexStart := strings.Index(data, "D(")
+		if dateIndexStart == -1 {
+			break
 		}
-	case "T12(":
-		{
-			halfTimeIndexStart := strings.Index(data, "T12(")
-			fulldate := data[halfTimeIndexStart : halfTimeIndexStart+timeEnd]
-			halfTimeUnformatted := data[halfTimeIndexStart+15 : timeEnd-1]
-			var halfTimeFixed string
-			if strings.HasSuffix(halfTimeUnformatted, "Z") {
-				t, err := time.Parse(zululayout, halfTimeUnformatted)
-				if err != nil {
-					return data, nil
-				}
-				halfTimeFixed = t.Format("03:04PM (-00:00)")
-			} else {
-				t, err := time.Parse(timeLayout, halfTimeUnformatted)
-				if err != nil {
-					return data, nil
-				}
-				halfTimeFixed = t.Format("03:04PM (-07:00)")
-
-			}
-			newDate := strings.Replace(data, fulldate, halfTimeFixed, 1)
-			return newDate, nil
+		dateEnd := strings.Index(data[dateIndexStart:], ")")
+		if dateEnd == -1 {
+			break
 		}
-	case "T24(":
-		{
-			fullTimeIndexStart := strings.Index(data, "T24(")
-			fulldate := data[fullTimeIndexStart : fullTimeIndexStart+timeEnd]
-			fullTimeUnformatted := data[fullTimeIndexStart+15 : timeEnd-1]
-			var fullTimeFixed string
-			if strings.HasSuffix(fullTimeUnformatted, "Z") {
-				t, err := time.Parse(zululayout, fullTimeUnformatted)
-				if err != nil {
-					return data, nil
-				}
-				fullTimeFixed = t.Format("15:04 (-00:00)")
-			} else {
-				t, err := time.Parse(timeLayout, fullTimeUnformatted)
-				if err != nil {
-					return data, nil
-				}
+		dateEnd += dateIndexStart // this is needed to find the absolute position in the whole data string
 
-				fullTimeFixed = t.Format("15:04 (-07:00)")
-
-			}
-			newDate := strings.Replace(data, fulldate, fullTimeFixed, 1)
-			return newDate, nil
+		fulldate := data[dateIndexStart : dateEnd+1]
+		codelessdate := data[dateIndexStart+2 : dateEnd]
+		datesplit := strings.Split(codelessdate, "T")
+		if len(datesplit) != 2 {
+			break
 		}
+		datePart := datesplit[0]
+		var dateFixed string
+
+		t, err := time.Parse(dateLayout, datePart)
+		if err != nil {
+			break
+		}
+		dateFixed = t.Format("02 Jan 2006")
+
+		data = strings.Replace(data, fulldate, dateFixed, 1)
 	}
+
+	for {
+		halfTimeIndexStart := strings.Index(data, "T12(")
+		if halfTimeIndexStart == -1 {
+			break
+		}
+		halfTimeEnd := strings.Index(data[halfTimeIndexStart:], ")")
+		if halfTimeEnd == -1 {
+			break
+		}
+		halfTimeEnd += halfTimeIndexStart
+
+		fulldate := data[halfTimeIndexStart : halfTimeEnd+1]
+		codelessdate := fulldate[4 : len(fulldate)-1]
+		datesplit := strings.Split(codelessdate, "T")
+		if len(datesplit) != 2 {
+			break
+		}
+
+		timePart := datesplit[1]
+		var halfTimeFixed string
+
+		if strings.HasSuffix(timePart, "Z") {
+			t, err := time.Parse(zululayout, timePart)
+			if err != nil {
+				break
+			}
+			halfTimeFixed = t.Format("03:04PM (+00:00)")
+		} else {
+			t, err := time.Parse(timeLayout, timePart)
+			if err != nil {
+				break
+			}
+			halfTimeFixed = t.Format("03:04PM (-07:00)")
+
+		}
+		data = strings.Replace(data, fulldate, halfTimeFixed, 1)
+	}
+
+	for {
+		fullTimeIndexStart := strings.Index(data, "T24(")
+		if fullTimeIndexStart == -1 {
+			break
+		}
+		fullTimeEnd := strings.Index(data[fullTimeIndexStart:], ")")
+		if fullTimeEnd == -1 {
+			break
+		}
+		fullTimeEnd += fullTimeIndexStart
+
+		fulldate := data[fullTimeIndexStart : fullTimeEnd+1]
+		codelessdate := fulldate[4 : len(fulldate)-1]
+		datesplit := strings.Split(codelessdate, "T")
+		if len(datesplit) != 2 {
+			break
+		}
+		timePart := datesplit[1]
+		var fullTimeFixed string
+		if strings.HasSuffix(timePart, "Z") {
+			t, err := time.Parse(zululayout, timePart)
+			if err != nil {
+				break
+			}
+			fullTimeFixed = t.Format("15:04 (+00:00)")
+		} else {
+			t, err := time.Parse(timeLayout, timePart)
+			if err != nil {
+				break
+			}
+
+			fullTimeFixed = t.Format("15:04 (-07:00)")
+
+		}
+		data = strings.Replace(data, fulldate, fullTimeFixed, 1)
+
+	}
+
 	return data, nil
 }

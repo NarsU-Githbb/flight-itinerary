@@ -1,14 +1,14 @@
 # Itenerary-prettifier
 
-CLI tool that makes flight iteneraries more customer friendly! It changes icao & iata codes to correspondent airport names. It also changes times & dates.
+CLI tool that makes flight iteneraries more customer friendly! It changes icao & iata codes to correspondent airport names / city names. It also changes times & dates.
 
 # Term info sheet
 
-### Icao code:
-Must start with '#' & followed by 3 letters.
+### Iata code:
+Must start with ether '#' or '*' & followed by 3 letters. '#' will change your code to correspondent airport name.'*' will change it to city name instead. 
 
-### Iata code: 
-Must start with '##' & followed by 4 letters.
+### Icao code: 
+Must start with ether '##' or '**' & followed by 4 letters. '##' will change your code to correspondent airport name.'**' will change it to city name instead.
 
 ### Dates:
 example input: D(2007-04-05T12:30−02:00) = example output: "05 Apr 2007"
@@ -26,8 +26,30 @@ If time has Z it's converted as "00:00" or 12.00am
 
 1. Clone the depository writing "git clone https://gitea.kood.tech/anssipeltoniemi/itinerary.git" into your terminal.
 2. Make a input.txt file & add flight information.
-- Example information: "Your flight departs from #HAJ, and your destination is ##EDDW. D(2022-05-09T08:07Z)"
-- Example output: "Your flight departs from Hannover Airport, and your destination is Bremen Airport. 09 May 2022"
+- Example information: 
+
+Your flight departs from #HAJ to your destination ##ZBAL.
+
+Travel Date:D(2022-05-09T19:18-02:00)
+
+Arriving to: **ZBAL
+
+T12(2022-05-09T19:18-02:00)
+
+Have a pleasant journey!
+
+- The output would be: 
+
+Your flight departs from Hannover Airport to your destination Alxa Left Banner Bayanhot Airport.
+
+Travel Date:09 May 2022
+
+Arriving to: Bayanhot
+
+07:18PM (-02:00)
+
+Have a pleasant journey!
+
 3. Go to the depository directory called itinerary & write "go run . ./input.txt ./output.txt ./airport-lookup.csv"
 4. Open you output file to see your formatted customer friendly flight itinerary.
 
@@ -42,7 +64,7 @@ The program will automatically make an output file with your name of choice (so 
 
 ### Airport Lookup File:
 
-This is the required CSV file that maps airport codes like ICAO and IATA to full airport names. It has to be included .csv file (name doesn't matter) or the tool won't work. It has to have header row with the following columns (in this exact order):
+File named "airport-lookup.csv" **MUST EXIST** at the project path. Without it, the CLI tool will not run. This is the required CSV file that maps airport codes like ICAO and IATA to full airport names / city names. It has to have a header row with the following columns (in this exact order):
 
 **"name, iso_country, municipality, icao_code, iata_code, coordinates"**
 
@@ -52,4 +74,4 @@ You can't add any new columns, delete commas or have no missing / empty values i
 
 Just write "go run . -h" to see itinary usage or open README.md for more detailed information. 
 
-I hope you find using this tool very helpful!
+**I hope you find using this tool very helpful!**

@@ -4,8 +4,19 @@ import (
 	"encoding/csv"
 	"fmt"
 	"os"
-	"reflect"
 	"strings"
+)
+
+const (
+	reset     = "\033[0m"
+	bold      = "\033[1m"
+	italic    = "\033[3m"
+	underline = "\033[4m"
+	blue      = "\033[34m"
+	green     = "\033[32m"
+	yellow    = "\033[33m"
+	red       = "\033[31m" //might do something with these later.
+// Adding them directly to .txt format doesn't work, but if you print output to a terminal then it formats as usual.
 )
 
 func codeConvert(inputPath string, lookupPath string) (string, error) {
@@ -16,16 +27,26 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 	}
 	defer lookupfile.Close()
 	reader := csv.NewReader(lookupfile)
+
 	header, err := reader.Read()
 	if err != nil {
 		return "", err
 	}
+	for i := range header {
+		header[i] = strings.TrimSpace(header[i])
+	}
 
 	Wanted_header := []string{"name", "iso_country", "municipality", "icao_code", "iata_code", "coordinates"}
 
-	if !reflect.DeepEqual(header, Wanted_header) {
+	if len(header) != len(Wanted_header) {
 		fmt.Println("airport lookup malformed")
 		os.Exit(0)
+	}
+	for i := range header {
+		if header[i] != Wanted_header[i] {
+			fmt.Println("airport lookup malformed")
+			os.Exit(0)
+		}
 	}
 
 	Vip_indexes := map[string]int{
@@ -48,10 +69,10 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	//readall means one row = one index (its a slice of rows: [][]string.) wholelist don't equal header!
+	//wholelist don't equal header, since it's been read earlier.
 
 	for _, rows := range wholeList {
-		if len(rows) < 5 {
+		if len(rows) != 6 {
 			fmt.Println("airport lookup malformed")
 			os.Exit(0)
 		}
@@ -62,7 +83,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 
 		info := AirportInfo{Name: airport, Municipality: city}
 
-		if icao != "" {
+		if icao != "" { // if icao not empty, add it to info
 			getIcao[icao] = info
 		}
 		if iata != "" {
@@ -70,16 +91,20 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 		}
 	}
 
-	inputfile_airport, err := os.ReadFile(inputPath)
+	inputfile, err := os.ReadFile(inputPath)
 	if err != nil {
 		return "", err
 	}
 
-	content := strings.NewReplacer(
-		"\v", "\n",
-		"\f", "\n",
+	content := string(inputfile)
+	content = strings.NewReplacer(
 		"\r", "\n",
-	).Replace(string(inputfile_airport))
+		"\f", "\n",
+		"\v", "\n",
+		"\\r", "\n",
+		"\\f", "\n",
+		"\\v", "\n",
+	).Replace(content)
 
 	line := strings.Split(content, "\n")
 	var builder strings.Builder
@@ -101,45 +126,85 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 
 	lines := strings.TrimRight(builder.String(), "\n")
 
-	if strings.Contains(lines, "##") || strings.Contains(lines, "*##") {
-		start := strings.Index(lines, "##")
-		useMunicipality := false
+	matched := false
 
-		if start > 0 && lines[start-1] == '*' {
-			useMunicipality = true
-			start-- // include '*' in replacement
-		}
-
-		iataCompare := lines[start+2 : start+6]
-		iataChange := lines[start : start+6]
-		if info, ok := getIata[iataCompare]; ok {
-			replacement := info.Name
-			if useMunicipality {
-				replacement = info.Municipality
+	if strings.Contains(lines, "##") {
+		for {
+			start := strings.Index(lines, "##")
+			if start == -1 || start+6 > len(lines) {
+				break
 			}
-			lines = strings.ReplaceAll(lines, iataChange, replacement)
-			return lines, nil
-		}
-	} else if strings.Contains(lines, "#") || strings.Contains(lines, "*#") {
-		begin := strings.Index(lines, "#")
-		useMunicipality := false
 
-		if begin > 0 && lines[begin-1] == '*' {
-			useMunicipality = true
-			begin--
-		}
-		icaoCompare := lines[begin+2 : begin+5]
-		icaoChange := lines[begin : begin+5]
-		if info, ok := getIata[icaoCompare]; ok {
-			replacement := info.Name
-			if useMunicipality {
-				replacement = info.Municipality
+			icaoCompare := lines[start+2 : start+6]
+			icaoChange := lines[start : start+6]
+
+			if info, ok := getIcao[icaoCompare]; ok {
+				replacement := info.Name
+				lines = strings.ReplaceAll(lines, icaoChange, replacement)
+				matched = true
 			}
-			lines = strings.ReplaceAll(lines, icaoChange, replacement)
-			return lines, nil
 		}
+	}
+	if strings.Contains(lines, "#") {
+		for {
+			start := strings.Index(lines, "#")
+			if start == -1 || start+4 > len(lines) {
+				break
+			}
+
+			iataCompare := lines[start+1 : start+4]
+			iataChange := lines[start : start+4]
+
+			if info, ok := getIata[iataCompare]; ok {
+				replacement := info.Name
+				lines = strings.ReplaceAll(lines, iataChange, replacement)
+				matched = true
+			}
+		}
+	}
+	if strings.Contains(lines, "**") {
+		for {
+			start := strings.Index(lines, "**")
+			if start == -1 || start+6 > len(lines) {
+				break
+			}
+
+			icaoCompare := lines[start+2 : start+6]
+			icaoChange := lines[start : start+6]
+
+			if info, ok := getIcao[icaoCompare]; ok {
+				replacement := info.Municipality
+				lines = strings.ReplaceAll(lines, icaoChange, replacement)
+				matched = true
+			} else {
+
+				lines = lines[:start+2] + lines[start+2:]
+			}
+		}
+	}
+	if strings.Contains(lines, "*") {
+		for {
+			start := strings.Index(lines, "*")
+			if start == -1 || start+4 > len(lines) {
+				break
+			}
+
+			iataCompare := lines[start+1 : start+4]
+			iataChange := lines[start : start+4]
+
+			if info, ok := getIata[iataCompare]; ok {
+				replacement := info.Municipality
+				lines = strings.ReplaceAll(lines, iataChange, replacement)
+				matched = true
+
+			}
+		}
+
+	}
+	if matched {
+		return lines, nil
 	}
 	fmt.Println("airport lookup malformed")
 	os.Exit(0)
-	return "", nil //only here to satisfy the compiler
+	return "", nil
 }
