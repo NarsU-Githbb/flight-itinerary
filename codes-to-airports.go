@@ -112,6 +112,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 
 	for _, piece := range line {
 		trimmed := strings.TrimSpace(piece)
+		trimmed = strings.Join(strings.Fields(trimmed), " ")
 		if trimmed == "" {
 			if check {
 				continue
@@ -120,7 +121,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 		} else {
 			check = false
 		}
-		builder.WriteString(piece)
+		builder.WriteString(trimmed)
 		builder.WriteString("\n")
 	}
 
@@ -139,7 +140,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 			icaoChange := lines[start : start+6]
 
 			if info, ok := getIcao[icaoCompare]; ok {
-				replacement := info.Name
+				replacement := bold + info.Name + reset
 				lines = strings.ReplaceAll(lines, icaoChange, replacement)
 				matched = true
 			}
@@ -156,7 +157,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 			iataChange := lines[start : start+4]
 
 			if info, ok := getIata[iataCompare]; ok {
-				replacement := info.Name
+				replacement := bold + info.Name + reset
 				lines = strings.ReplaceAll(lines, iataChange, replacement)
 				matched = true
 			}
@@ -173,7 +174,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 			icaoChange := lines[start : start+6]
 
 			if info, ok := getIcao[icaoCompare]; ok {
-				replacement := info.Municipality
+				replacement := bold + red + info.Municipality + reset
 				lines = strings.ReplaceAll(lines, icaoChange, replacement)
 				matched = true
 			} else {
@@ -193,7 +194,7 @@ func codeConvert(inputPath string, lookupPath string) (string, error) {
 			iataChange := lines[start : start+4]
 
 			if info, ok := getIata[iataCompare]; ok {
-				replacement := info.Municipality
+				replacement := bold + red + info.Municipality + reset
 				lines = strings.ReplaceAll(lines, iataChange, replacement)
 				matched = true
 

@@ -22,6 +22,10 @@ Example input: T24(2007-04-05T12:30−02:00) = example output: "12:30 (-02:00)".
 ### Zulu time:
 If time has Z it's converted as "00:00" or 12.00am
 
+### Formatted greeting:
+
+When you write GREETING in your input - it prints formatted "Have a pleasant journey!" to your output. 
+
 # How it works?
 
 1. Clone the depository writing "git clone https://gitea.kood.tech/anssipeltoniemi/itinerary.git" into your terminal.
@@ -36,7 +40,7 @@ Arriving to: **ZBAL
 
 T12(2022-05-09T19:18-02:00)
 
-Have a pleasant journey!
+GREETINGS
 
 - The output would be: 
 

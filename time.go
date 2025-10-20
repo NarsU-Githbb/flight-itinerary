@@ -37,8 +37,9 @@ func timeConvert(getAirport string) (string, error) {
 			break
 		}
 		dateFixed = t.Format("02 Jan 2006")
+		formattedDate := bold + green + dateFixed + reset
 
-		data = strings.Replace(data, fulldate, dateFixed, 1)
+		data = strings.Replace(data, fulldate, formattedDate, 1)
 	}
 
 	for {
@@ -76,7 +77,8 @@ func timeConvert(getAirport string) (string, error) {
 			halfTimeFixed = t.Format("03:04PM (-07:00)")
 
 		}
-		data = strings.Replace(data, fulldate, halfTimeFixed, 1)
+		formattedHalfTime := bold + green + halfTimeFixed + reset
+		data = strings.Replace(data, fulldate, formattedHalfTime, 1)
 	}
 
 	for {
@@ -113,9 +115,13 @@ func timeConvert(getAirport string) (string, error) {
 			fullTimeFixed = t.Format("15:04 (-07:00)")
 
 		}
-		data = strings.Replace(data, fulldate, fullTimeFixed, 1)
+		formattedFullTime := bold + green + fullTimeFixed + reset
+		data = strings.Replace(data, fulldate, formattedFullTime, 1)
 
 	}
-
+	if strings.Contains(data, "GREETING") {
+		greet := bold + red + italic + "Have a pleasant journey!" + reset + "\n"
+		data = strings.ReplaceAll(data, "GREETING", greet)
+	}
 	return data, nil
 }

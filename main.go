@@ -46,6 +46,8 @@ func main() {
 	if err != nil {
 		os.Exit(1)
 	}
+
+	fmt.Println(getTime)
 	WriteOutput(outputPath, getTime)
 
 }

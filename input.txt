@@ -1,8 +1,6 @@
 *HAJ - **EDDW
 
-Your flight departs from #HAJ, and your destination is ##EDDW.
-
-Have a pleasant journey!
+Your flight departs              from #HAJ, and your destination is ##EDDW.
 
 1. D(2022-05-09T08:07Z)
 2. T12(2069-04-24T19:18-02:00)
@@ -14,6 +12,7 @@ Have a pleasant journey!
 8. T24(2024-07-23T15:29-11:00)
 9. T24(2042-09-01T21:43Z)
 
+GREETING
 
 
 
