@@ -21,6 +21,16 @@ func main() {
 	outputPath := os.Args[2]
 	lookupPath := os.Args[3]
 
+	if _, err := os.Stat(inputPath); os.IsNotExist(err) {
+		fmt.Println("Input not found.")
+		os.Exit(1)
+	}
+
+	if _, err := os.Stat(lookupPath); os.IsNotExist(err) {
+		fmt.Println("Airport lookup not found")
+		os.Exit(1)
+	}
+
 	if inputPath != "./input.txt" {
 		fmt.Println("input not found.")
 		os.Exit(0)

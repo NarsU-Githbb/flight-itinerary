@@ -1,0 +1,9 @@
+Your flight departs from [1mHannover Airport[0m to your destination [1mAlxa Left Banner Bayanhot Airport[0m.
+
+Travel Date:[1m[32m09 May 2022[0m
+
+Arriving to: [1m[31mBayanhot[0m
+
+[1m[32m07:18PM (-02:00)[0m
+
+[1m[31m[3mHave a pleasant journey![0m
