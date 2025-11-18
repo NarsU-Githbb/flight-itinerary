@@ -28,7 +28,7 @@ When you write GREETING in your input - it prints formatted "Have a pleasant jou
 
 # How it works?
 
-1. Clone the depository writing "git clone https://gitea.kood.tech/anssipeltoniemi/itinerary.git" into your terminal.
+1. Clone the depository.
 2. Make a input.txt file & add flight information.
 - Example information: 
 
@@ -54,7 +54,7 @@ Arriving to: Bayanhot
 
 Have a pleasant journey!
 
-3. Go to the depository directory called itinerary & write "go run . ./input.txt ./output.txt ./airport-lookup.csv"
+3. Go to the depository directory called flight-itinerary & write "go run . ./input.txt ./output.txt ./airport-lookup.csv"
 4. Open you output file to see your formatted customer friendly flight itinerary.
 
 # Requirements & Restrictions
